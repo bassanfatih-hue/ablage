@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ablage">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1E3A5F">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Ablage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --sunk:#E9EDF3; --ink:#131B27; --muted:#626D80; --line:#E0E4EB;
+  --accent:#1E3A5F; --on-accent:#FFFFFF; --accent-soft:#E2E9F2;
+  --danger:#B42318; --danger-soft:#FBE8E6; --warn:#A06400; --ok:#2E7D4F;
+  --font:"Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r:16px; --r-sm:12px;
+  --shadow:0 1px 2px rgba(19,27,39,.05), 0 4px 14px rgba(19,27,39,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0D1219; --surface:#161E29; --sunk:#1E2836; --ink:#E7ECF3; --muted:#97A3B6; --line:#263243;
+    --accent:#A3BFE5; --on-accent:#0D1219; --accent-soft:#1F2C3F;
+    --danger:#FF8F84; --danger-soft:#3A1F1F; --warn:#E6B561; --ok:#7CCB9C;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit}
+svg{display:block}
+[hidden]{display:none !important}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;letter-spacing:-.01em}
+.brand img{width:32px;height:32px;border-radius:9px}
+.status{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.dot.ok{background:var(--ok)} .dot.busy{background:var(--warn);animation:pulse 1s ease-in-out infinite alternate} .dot.bad{background:var(--danger)}
+@keyframes pulse{to{opacity:.35}}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:0;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.iconbtn.flat{box-shadow:none;background:var(--sunk)}
+
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+.composer{margin-top:6px}
+.zone{border:2px dashed var(--line);border-radius:var(--r-sm);padding:20px 14px;text-align:center;cursor:pointer;transition:border-color .15s, background .15s;outline:none}
+.zone:hover,.zone:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+.zone .zicon{width:44px;height:44px;margin:0 auto 8px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.zone .ztitle{font-weight:600;font-size:16px}
+.zone .zsub{color:var(--muted);font-size:14px;margin-top:4px}
+.zone .zsub b{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:0 7px;font-size:14px;font-weight:600;background:var(--sunk);line-height:1.6}
+.btnrow{display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.danger{color:var(--danger)}
+.btn.big{flex:1 1 0;height:56px;font-size:16px;border-radius:14px}
+.textrow{display:flex;gap:8px;margin-top:12px;align-items:flex-end}
+.textrow textarea{flex:1;min-width:0;resize:none;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.4;background:var(--bg);color:var(--ink);max-height:180px;min-height:48px;outline:none}
+.textrow textarea:focus{border-color:var(--accent)}
+.textrow .btn{height:48px}
+
+.tabs{display:flex;gap:6px;margin:18px 0 10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:500;font-size:15px;color:var(--muted);white-space:nowrap;cursor:pointer}
+.tab.on{background:var(--accent);color:var(--on-accent)}
+.tab .n{opacity:.75;margin-left:5px;font-size:13px}
+
+.list{display:grid;gap:10px}
+.empty{text-align:center;color:var(--muted);padding:34px 16px;font-size:15px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 8px;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 12px 12px 6px;border:2px solid transparent;transition:background .12s,border-color .12s}
+.item.sel{border-color:var(--accent);background:var(--accent-soft)}
+.item.pending{opacity:.92}
+.check{grid-row:1 / span 2;align-self:start;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.check:disabled{cursor:default;opacity:.35}
+.check .box{width:25px;height:25px;border-radius:8px;border:2px solid color-mix(in srgb, var(--muted) 55%, transparent);display:grid;place-items:center;color:transparent;background:var(--surface)}
+.item.sel .check .box{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.body{min-width:0;padding-top:6px}
+.acts{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sbtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:500;cursor:pointer;color:var(--ink);white-space:nowrap}
+.sbtn:hover{border-color:var(--accent)}
+.sbtn.danger{color:var(--danger)}
+.sbtn.danger:hover{border-color:var(--danger);background:var(--danger-soft)}
+.sbtn:disabled{opacity:.5;cursor:default}
+@media (max-width:639px){
+  .acts{grid-column:1 / -1;padding-left:6px;flex-wrap:nowrap}
+  .acts .sbtn{flex:1 1 0;justify-content:center;padding:0 8px;min-width:0;height:42px}
+}
+@media (max-width:380px){ .acts .sbtn > span{display:none} }
+@media (min-width:640px){
+  .item{grid-template-columns:44px minmax(0,1fr) auto}
+  .acts{grid-column:3;grid-row:1 / span 2;align-self:center;margin:0 0 0 8px;flex-wrap:nowrap}
+}
+.txt{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-size:15.5px;line-height:1.45}
+.txt.clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.txt a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.more{border:0;background:none;padding:4px 0 0;color:var(--accent);font-weight:600;font-size:14px;cursor:pointer}
+.biglink{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--accent);min-width:0}
+.biglink .dom{font-weight:600;font-size:16.5px;display:flex;align-items:center;gap:6px}
+.biglink .url{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.biglink:hover .dom{text-decoration:underline;text-underline-offset:3px}
+.muted{color:var(--muted)}
+.media{display:flex;gap:12px;align-items:center;min-width:0}
+.thumb{width:88px;height:88px;border-radius:12px;overflow:hidden;border:0;padding:0;background:var(--sunk);position:relative;flex:0 0 auto;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.thumb .play span{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
+.thumb .dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:1px 5px}
+.info{min-width:0}
+.name{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12.5px;color:var(--muted);margin-top:4px}
+.bar{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden;margin-top:8px;max-width:260px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.err{color:var(--danger);font-size:14px;font-weight:500;margin-top:6px}
+
+.foot{text-align:center;color:var(--muted);font-size:13px;margin:22px 0 0}
+.foot.warn{color:var(--danger)}
+
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(728px, calc(100% - 16px));background:var(--ink);color:var(--bg);border-radius:18px;padding:10px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.selbar .row1{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;padding-left:6px}
+.selbar .cnt{font-weight:600;font-size:15px;margin-right:auto;white-space:nowrap}
+.selbar .row2{display:flex;gap:8px}
+.selbar .sbtn{background:transparent;color:inherit;border-color:color-mix(in srgb, currentColor 30%, transparent)}
+.selbar .sbtn.main{background:var(--bg);color:var(--ink);border-color:var(--bg);font-weight:600}
+.selbar .sbtn.danger{color:inherit}
+.selbar .lnk{border:0;background:none;color:inherit;opacity:.8;font-size:14px;cursor:pointer;padding:6px 8px;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:600px){
+  .selbar .row1{flex-basis:100%}
+  .selbar .row2{flex-basis:100%}
+  .selbar .row2 .sbtn{flex:1 1 0;justify-content:center;height:46px;font-size:15px}
+}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%, 20px);background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-size:14.5px;display:flex;align-items:center;gap:14px;max-width:min(560px, calc(100% - 24px));opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%, 0);pointer-events:auto}
+body.hassel .toast{bottom:calc(132px + env(safe-area-inset-bottom))}
+@media (min-width:601px){ body.hassel .toast{bottom:calc(84px + env(safe-area-inset-bottom))} }
+.toast .tact{border:0;background:none;color:var(--accent-soft);font-weight:700;cursor:pointer;padding:4px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+
+.drop{position:fixed;inset:10px;border:3px dashed var(--accent);border-radius:22px;background:color-mix(in srgb, var(--accent-soft) 88%, transparent);display:none;place-items:center;z-index:70;pointer-events:none;font-size:22px;font-weight:600;color:var(--accent)}
+body.dragging .drop{display:grid}
+
+.viewer{position:fixed;inset:0;background:rgba(6,9,14,.94);z-index:80;display:flex;flex-direction:column;color:#fff}
+.vtop{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 18px}
+.vtop .vn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.vbtn{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}
+.vstage{flex:1;min-height:0;display:grid;place-items:center;padding:0 10px}
+.vstage img,.vstage video{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;background:#000}
+.vmsg{text-align:center;opacity:.85;padding:20px}
+.vacts{display:flex;justify-content:center;gap:10px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.vacts .sbtn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25);height:44px}
+.vacts .sbtn.danger{color:#FFB4AC}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.scrim{position:fixed;inset:0;background:rgba(10,14,20,.45);opacity:0;pointer-events:none;transition:opacity .18s;z-index:40}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);width:min(460px, calc(100% - 20px));max-height:calc(100% - 30px);overflow:auto;background:var(--surface);border-radius:20px;padding:18px 20px 20px;z-index:50;opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;box-shadow:0 20px 50px rgba(0,0,0,.3);outline:none}
+.sheet.open{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sheet-head h2{margin:0;font-size:19px}
+.qr{background:#fff;border-radius:14px;padding:8px;width:min(240px, 70vw);margin:10px auto}
+.qr svg{width:100%;height:auto}
+.linkline{font-size:12px;color:var(--muted);word-break:break-all;margin:6px 0;max-height:3.2em;overflow:hidden}
+.small{font-size:14px;color:var(--muted);line-height:1.5}
+.flabel{font-weight:600;font-size:14.5px;margin:16px 0 4px}
+.actions{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+
+.setup{margin-top:6px}
+.setup h2{margin:0 0 6px;font-size:19px}
+.setup ol{margin:12px 0 0;padding-left:20px;display:grid;gap:12px;font-size:15px;line-height:1.5}
+.setup li::marker{font-weight:600;color:var(--accent)}
+.setup a{color:var(--accent);font-weight:600}
+.keyrow{display:flex;gap:8px;margin-top:8px}
+.keyrow input{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.setup .err{margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><img src="icon-192.png" alt=""><span>Ablage</span></div>
+  <div class="status" id="status"><span class="dot" id="dot"></span><span id="stxt"></span></div>
+  <button class="iconbtn" id="devbtn" type="button" aria-label="Handy verbinden" title="Handy verbinden"></button>
+</div></header>
+
+<main class="wrap">
+  <div id="setup"></div>
+  <section id="composer" class="card composer" hidden>
+    <div id="zone" class="zone" role="button" tabindex="0" aria-label="Datei auswählen">
+      <div class="zicon" id="zicon"></div>
+      <div class="ztitle"><span class="kbd">Strg</span> + <span class="kbd">V</span> drücken oder Dateien hierher ziehen</div>
+      <div class="zsub">oder <b>Datei auswählen</b></div>
+    </div>
+    <div id="mobilebtns" class="btnrow" hidden>
+      <button type="button" class="btn primary big" id="pastebtn"></button>
+      <button type="button" class="btn big" id="pickbtn"></button>
+    </div>
+    <form id="textform" class="textrow" autocomplete="off">
+      <textarea id="txt" rows="1" placeholder="Text oder Link …" enterkeyhint="send" aria-label="Text oder Link"></textarea>
+      <button type="submit" class="btn primary" id="sendbtn" disabled>Senden</button>
+    </form>
+  </section>
+  <nav id="tabs" class="tabs" aria-label="Bereiche" hidden></nav>
+  <section id="list" class="list" hidden></section>
+  <p id="foot" class="foot"></p>
+</main>
+
+<div id="selbar" class="selbar" hidden></div>
+<div id="drop" class="drop"><div>Loslassen zum Ablegen</div></div>
+<div id="viewer" class="viewer" hidden>
+  <div class="vtop"><span class="vn" id="vname"></span><button type="button" id="vclose" class="vbtn" aria-label="Schließen"></button></div>
+  <div id="vstage" class="vstage"></div>
+  <div id="vacts" class="vacts"></div>
+</div>
+<div id="scrim" class="scrim"></div>
+<section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true" tabindex="-1">
+  <div class="sheet-head"><h2 id="sheet-title">Handy verbinden</h2><button type="button" id="sheet-close" class="iconbtn flat" aria-label="Schließen"></button></div>
+  <div id="sheet-body"></div>
+</section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<input type="file" id="filein" multiple hidden>
+<noscript><p class="wrap">Die Ablage braucht JavaScript.</p></noscript>
+
+<script src="qrcode.js"></script>
+<script>
+"use strict";
+/* ---------- Einstellungen ---------- */
+const CFG = {
+  owner:"bassanfatih-hue", repo:"ablage-daten", branch:"main",
+  api:"https://api.github.com",
+  page:"https://bassanfatih-hue.github.io/ablage/",
+  tokenUrl:"https://github.com/settings/personal-access-tokens/new?name=Ablage&description=Speichert+die+Sachen+aus+der+Ablage&target_name=bassanfatih-hue&expires_in=365&contents=write",
+  maxBytes: 95 * 1024 * 1024,
+  pollVisible: 2500, pollHidden: 30000,
+};
+const KEY_LS = "ablage-schluessel", LIST_LS = "ablage-liste-v1";
+
+/* ---------- Gerät ---------- */
+const UA = navigator.userAgent;
+const IPAD = /iPad/.test(UA) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints > 1);
+const IOS = IPAD || /iPhone|iPod/.test(UA);
+const ANDROID = /Android/i.test(UA);
+const MOBILE = IOS || ANDROID;
+const DEV = IPAD ? "ipad" : (ANDROID && !/Mobile/i.test(UA)) ? "tablet" : MOBILE ? "handy" : "pc";
+const DEV_LABEL = { pc:"vom PC", handy:"vom Handy", ipad:"vom iPad", tablet:"vom Tablet" };
+
+/* ---------- Helfer ---------- */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if(attrs) for(const [k, v] of Object.entries(attrs)){
+    if(v==null || v===false) continue;
+    if(k.startsWith("on") && typeof v==="function") el.addEventListener(k.slice(2), v);
+    else if(k==="class") el.className = v;
+    else if(k==="html") el.innerHTML = v;
+    else if(k in el && typeof v!=="string") el[k] = v;
+    else el.setAttribute(k, v===true ? "" : v);
+  }
+  for(const c of kids.flat(3)) if(c!=null && c!==false) el.append(c.nodeType ? c : String(c));
+  return el;
+}
+const ICONS = {
+  check:'<path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  copy:'<rect x="8.5" y="8.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/>',
+  save:'<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  trash:'<path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l1 12a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-12M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  paste:'<rect x="5" y="4.5" width="14" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4.5h6v3H9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10.5v6m-3-3l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  file:'<path d="M7 3.5h6.5L18.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z M13.5 3.5V8.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  photo:'<rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4.5 17.5l5-5 3.5 3.5 2.5-2.5 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  video:'<rect x="3.5" y="6" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  play:'<path d="M9 7l9 5-9 5z" fill="currentColor"/>',
+  upload:'<path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  phone:'<rect x="7" y="3" width="10" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 17.5h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+};
+function icon(name, size){ const s = size || 20; const sp = document.createElement("span"); sp.style.display = "inline-grid"; sp.innerHTML = `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`; return sp; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function newId(){ return String(Date.now()).padStart(13, "0") + "_" + (Math.random().toString(36).slice(2, 6) + "0000").slice(0, 4); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]); }
+function extOf(n){ const m = /\.([A-Za-z0-9]{1,6})$/.exec(n || ""); return m ? m[1].toLowerCase() : ""; }
+const MIME = { jpg:"image/jpeg", jpeg:"image/jpeg", png:"image/png", gif:"image/gif", webp:"image/webp", heic:"image/heic", heif:"image/heif", bmp:"image/bmp", avif:"image/avif", svg:"image/svg+xml", tif:"image/tiff", tiff:"image/tiff",
+  mp4:"video/mp4", m4v:"video/mp4", mov:"video/quicktime", webm:"video/webm", "3gp":"video/3gpp", mkv:"video/x-matroska", avi:"video/x-msvideo", wmv:"video/x-ms-wmv",
+  pdf:"application/pdf", txt:"text/plain", zip:"application/zip", mp3:"audio/mpeg", m4a:"audio/mp4", wav:"audio/wav", doc:"application/msword", docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+const mimeOf = n => MIME[extOf(n)] || "application/octet-stream";
+const IMG_EXT = /^(jpe?g|png|gif|webp|heic|heif|bmp|avif|tiff?)$/, VID_EXT = /^(mp4|m4v|mov|webm|3gp|mkv|avi|wmv)$/;
+function kindOf(type, name){ const e = extOf(name); if(/^image\//.test(type || "") || IMG_EXT.test(e)) return "f"; if(/^video\//.test(type || "") || VID_EXT.test(e)) return "v"; return "d"; }
+function stampText(d){ const p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`; }
+function safeName(n){
+  n = String(n || "").normalize("NFC").replace(/[\/\\\x00-\x1f\x7f]/g, "_").replace(/\s+/g, " ").trim();
+  if(!n || n==="." || n==="..") n = "Datei";
+  if(n.length > 90){ const e = extOf(n); n = n.slice(0, 90 - (e ? e.length + 1 : 0)) + (e ? "." + e : ""); }
+  return n;
+}
+function fileName(f, kind){
+  let n = f.name || "";
+  if(!n || /^image\.(png|jpe?g|gif|webp)$/i.test(n)){
+    const e = extOf(n) || (f.type && f.type.split("/")[1] || "").replace("jpeg", "jpg").replace(/[^a-z0-9]/g, "") || (kind==="v" ? "mp4" : kind==="f" ? "png" : "bin");
+    n = (kind==="v" ? "Video_" : kind==="f" ? "Bild_" : "Datei_") + stampText(new Date()) + "." + e;
+  }
+  return safeName(n);
+}
+function fmtSize(b){ if(b==null) return ""; if(b < 1024) return b + " B"; if(b < 1048576) return Math.max(1, Math.round(b/1024)) + " KB"; return (b/1048576).toFixed(b < 10*1048576 ? 1 : 0).replace(".", ",") + " MB"; }
+function fmtDur(s){ if(s==null) return ""; s = Math.round(s); return Math.floor(s/60) + ":" + String(s%60).padStart(2, "0"); }
+function ago(ts){
+  const d = Date.now() - ts, m = Math.floor(d/60000);
+  if(m < 1) return "gerade eben";
+  if(m < 60) return `vor ${m} Min.`;
+  const dt = new Date(ts), now = new Date();
+  const hm = dt.toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit" });
+  if(dt.toDateString()===now.toDateString()){ const hh = Math.floor(m/60); return hh < 4 ? `vor ${hh} Std.` : `heute ${hm}`; }
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if(dt.toDateString()===y.toDateString()) return `gestern ${hm}`;
+  return dt.toLocaleDateString("de-DE", { weekday:"short", day:"2-digit", month:"2-digit" }) + " " + hm;
+}
+function bytesToB64(by){ let bin = ""; for(let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); }
+function b64dec(b64){ const bin = atob((b64 || "").replace(/\s/g, "")); const by = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i); return new TextDecoder().decode(by); }
+
+/* Links */
+const URL_RX = /(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+function cleanUrl(u){
+  while(u.length){
+    const c = u[u.length - 1];
+    if(".,;:!?'\"»]}".includes(c)){ u = u.slice(0, -1); continue; }
+    if(c===")" && u.split("(").length < u.split(")").length){ u = u.slice(0, -1); continue; }
+    break;
+  }
+  return u;
+}
+const hrefOf = u => /^https?:\/\//i.test(u) ? u : "https://" + u;
+function linkify(text){
+  const out = []; let last = 0, m; URL_RX.lastIndex = 0;
+  while((m = URL_RX.exec(text))){
+    const url = cleanUrl(m[0]); if(!url){ continue; }
+    if(m.index > last) out.push(text.slice(last, m.index));
+    out.push(h("a", { href:hrefOf(url), target:"_blank", rel:"noopener noreferrer" }, url));
+    last = m.index + url.length; URL_RX.lastIndex = last;
+  }
+  if(last < text.length) out.push(text.slice(last));
+  return out;
+}
+function singleUrl(text){ const t = (text || "").trim(); if(!t || /\s/.test(t)) return null; return /^(?:https?:\/\/|www\.)\S+$/i.test(t) ? cleanUrl(t) : null; }
+function hostOf(u){ try{ return new URL(hrefOf(u)).hostname.replace(/^www\./, ""); }catch(e){ return u; } }
+
+/* ---------- Zwischenspeicher auf dem Gerät (IndexedDB) ---------- */
+const Cache = (() => {
+  let dbp = null, dead = false;
+  function db(){
+    if(dead) return Promise.reject(new Error("kein IDB"));
+    if(!dbp) dbp = new Promise((res, rej) => {
+      try{ const r = indexedDB.open("ablage", 1); r.onupgradeneeded = () => r.result.createObjectStore("b"); r.onsuccess = () => res(r.result); r.onerror = () => { dead = true; rej(r.error); }; }
+      catch(e){ dead = true; rej(e); }
+    });
+    return dbp;
+  }
+  function run(mode, fn){ return db().then(d => new Promise((res, rej) => { const tx = d.transaction("b", mode); const rq = fn(tx.objectStore("b")); tx.oncomplete = () => res(rq ? rq.result : undefined); tx.onerror = tx.onabort = () => rej(tx.error); })); }
+  return {
+    get: k => run("readonly", s => s.get(k)).catch(() => undefined),
+    put: (k, v) => run("readwrite", s => s.put(v, k)).catch(() => {}),
+    del: k => run("readwrite", s => s.delete(k)).catch(() => {}),
+    keys: () => run("readonly", s => s.getAllKeys()).catch(() => []),
+  };
+})();
+
+/* ---------- Zustand ---------- */
+const S = { mode:"loading", sync:"", tab:"alle", sel:new Set(), expanded:new Set(), setupErr:"", loaded:false };
+let TOKEN = null;
+let HEAD = null;          // { commit, tree, paths: Map(pfad -> {sha,size}) | null, list }
+let ENTRIES = [];         // Einträge aus GitHub
+const PENDING = new Map();// id -> Eintrag, der gerade hochgeladen wird
+const HIDDEN = new Set(); // gelöscht, aber noch nicht bei GitHub weg
+const DEL_QUEUE = new Set();
+const RECENT = new Map(); // id -> { adds, until }  (Schutz, falls ein gleichzeitiges Löschen etwas verschluckt)
+const STALE = new Set();  // alte Stände, die GitHub kurz noch liefern kann
+const TEXTS = new Map(), THUMBS = new Map(), FULL = new Map();
+let headVer = 0, commitsRunning = 0;
+
+/* ---------- GitHub ---------- */
+const REPO = () => `${CFG.api}/repos/${CFG.owner}/${CFG.repo}`;
+async function api(method, path, body, opt){
+  opt = opt || {};
+  const headers = { Authorization:"Bearer " + (opt.token || TOKEN), Accept:"application/vnd.github+json" };
+  if(body) headers["Content-Type"] = "application/json";
+  if(opt.etag) headers["If-None-Match"] = opt.etag;
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), opt.timeout || 30000);
+  try{
+    const r = await fetch(REPO() + path, { method, cache:"no-store", headers, body: body ? JSON.stringify(body) : undefined, signal: ctl.signal });
+    let data = null;
+    if(r.status!==304 && r.status!==204){ try{ data = await r.json(); }catch(e){} }
+    return { status:r.status, data, etag:r.headers.get("ETag") };
+  } finally { clearTimeout(tm); }
+}
+const isRate = r => !!r && (r.status===403 || r.status===429) && /rate limit|secondary|abuse/i.test((r.data && r.data.message) || "");
+const authFail = r => !!r && (r.status===401 || (r.status===403 && !isRate(r)));
+
+const RX_MAIN = /^ablage\/(\d{13})_([a-z0-9]{4})_(pc|handy|ipad|tablet)_([tfvd])_(.+)$/;
+const RX_THUMB = /^vorschau\/(\d{13})_([a-z0-9]{4})(?:_(\d+))?\.jpg$/;
+function listFrom(paths){
+  const thumbs = new Map(), list = [];
+  for(const [p, v] of paths){ const m = RX_THUMB.exec(p); if(m) thumbs.set(m[1] + "_" + m[2], { path:p, sha:v.sha, dur: m[3]!=null ? +m[3] : null }); }
+  for(const [p, v] of paths){
+    const m = RX_MAIN.exec(p); if(!m) continue;
+    const id = m[1] + "_" + m[2];
+    list.push({ id, stamp:+m[1], dev:m[3], kind:m[4], name:m[5], path:p, sha:v.sha, size:v.size, thumb: thumbs.get(id) || null });
+  }
+  list.sort((a, b) => b.stamp - a.stamp || (a.id < b.id ? 1 : -1));
+  return list;
+}
+async function fetchTree(commit){
+  const r = await api("GET", `/git/trees/${commit}?recursive=1`);
+  if(r.status!==200) throw r;
+  const paths = new Map();
+  for(const it of r.data.tree || []) if(it.type==="blob") paths.set(it.path, { sha:it.sha, size:it.size });
+  return { commit, tree:r.data.sha, paths, list:listFrom(paths) };
+}
+function setHead(hd, fromCommit){
+  if(fromCommit) headVer++;
+  HEAD = hd; ENTRIES = hd.list; S.loaded = true;
+  lsSet(LIST_LS, JSON.stringify({ commit:hd.commit, tree:hd.tree, list:hd.list }));
+  afterListing();
+  scheduleRender();
+}
+function markStale(sha){ if(!sha) return; STALE.add(sha); setTimeout(() => STALE.delete(sha), 20000); }
+
+function afterListing(){
+  const ids = new Set(ENTRIES.map(e => e.id));
+  for(const id of [...HIDDEN]) if(!ids.has(id) && !DEL_QUEUE.has(id)) HIDDEN.delete(id);
+  for(const id of [...S.sel]) if(!ids.has(id) || HIDDEN.has(id)) S.sel.delete(id);
+  for(const [id, p] of PENDING) if(ids.has(id) && p.done) PENDING.delete(id);
+  for(const [id, r] of RECENT){
+    if(Date.now() > r.until){ RECENT.delete(id); continue; }
+    if(!ids.has(id) && !HIDDEN.has(id) && !DEL_QUEUE.has(id)) checkLost(id, r);
+  }
+  loadMissing();
+  scheduleGc();
+}
+
+/* Abholen: alle paar Sekunden fragen, ob sich etwas geändert hat (kostet bei „nichts Neues“ nichts) */
+let ETAG = null, pollTimer = null, polling = false, failCount = 0;
+function schedulePoll(ms){ clearTimeout(pollTimer); pollTimer = setTimeout(poll, ms); }
+function nextDelay(){
+  if(S.mode!=="ok") return 20000;
+  if(failCount) return Math.min(60000, 2500 * Math.pow(2, Math.min(failCount, 5)));
+  return document.visibilityState==="visible" ? CFG.pollVisible : CFG.pollHidden;
+}
+async function poll(){
+  clearTimeout(pollTimer);
+  if(!TOKEN || S.mode==="setup" || S.mode==="badkey") return;
+  if(polling) return;
+  polling = true;
+  const ver = headVer;
+  try{
+    const r = await api("GET", `/git/ref/heads/${CFG.branch}`, null, { etag:ETAG, timeout:15000 });
+    if(r.status===304){ failCount = 0; S.sync = "ok"; }
+    else if(r.status===200){
+      const sha = r.data && r.data.object && r.data.object.sha;
+      if(sha && STALE.has(sha)){ /* alter Stand, ignorieren */ }
+      else {
+        if(!HEAD || HEAD.commit!==sha || !HEAD.paths){
+          const hd = await fetchTree(sha);
+          if(ver===headVer) setHead(hd);
+        }
+        if(ver===headVer) ETAG = r.etag;
+      }
+      failCount = 0; S.mode = "ok"; S.sync = "ok";
+    }
+    else if(authFail(r)){ S.mode = "badkey"; S.sync = ""; render(); }
+    else if(r.status===404 || r.status===409){
+      const rr = await api("GET", "");
+      if(rr.status===200){ failCount++; S.sync = "fehler"; }
+      else if(authFail(rr)){ S.mode = "badkey"; S.sync = ""; render(); }
+      else if(rr.status===404){ S.mode = "norepo"; S.sync = ""; render(); }
+      else throw rr;
+    }
+    else if(isRate(r)){ failCount = 5; S.sync = "langsam"; }
+    else throw r;
+  }catch(e){ failCount++; S.sync = (e && e.status) ? "fehler" : "offline"; }
+  polling = false;
+  renderStatus();
+  if(S.mode==="ok") loadMissing();
+  schedulePoll(nextDelay());
+}
+
+/* Schreiben: eine Änderung = ein Commit. Bei gleichzeitigen Änderungen vom anderen Gerät neu aufsetzen. */
+let chain = Promise.resolve();
+function enqueue(fn){ const p = chain.then(fn, fn); chain = p.catch(() => {}); return p; }
+async function commitChange({ adds = [], delIds = [], squash = false, msg }){
+  commitsRunning++; renderStatus();
+  try{
+    for(let attempt = 0; attempt < 8; attempt++){
+      const hr = await api("GET", `/git/ref/heads/${CFG.branch}`);
+      if(hr.status!==200) throw hr;
+      const head = hr.data.object.sha;
+      const base = (HEAD && HEAD.commit===head && HEAD.paths) ? HEAD : await fetchTree(head);
+      const paths = new Map(base.paths), entries = [];
+      for(const a of adds){ entries.push({ path:a.path, mode:"100644", type:"blob", sha:a.sha }); paths.set(a.path, { sha:a.sha, size:a.size }); }
+      for(const id of delIds){
+        for(const p of base.paths.keys()){
+          if(p.startsWith(`ablage/${id}_`) || p===`vorschau/${id}.jpg` || p.startsWith(`vorschau/${id}_`)){ entries.push({ path:p, mode:"100644", type:"blob", sha:null }); paths.delete(p); }
+        }
+      }
+      if(!entries.length){ if(base!==HEAD){ headVer++; setHead(base); } return; }
+      const t = await api("POST", "/git/trees", { base_tree:base.tree, tree:entries });
+      if(t.status!==201) throw t;
+      // Beim Löschen wird der Verlauf gleich mit aufgeräumt (neuer Anfang ohne die gelöschten Dateien), damit das Repo nicht vollläuft.
+      const c = await api("POST", "/git/commits", { message:msg, tree:t.data.sha, parents: squash ? [] : [head] });
+      if(c.status!==201) throw c;
+      if(squash){ const h2 = await api("GET", `/git/ref/heads/${CFG.branch}`); if(h2.status===200 && h2.data.object.sha!==head) continue; }
+      const u = await api("PATCH", `/git/refs/heads/${CFG.branch}`, { sha:c.data.sha, force:squash });
+      if(u.status===200){
+        markStale(head);
+        setHead({ commit:c.data.sha, tree:t.data.sha, paths, list:listFrom(paths) }, true);
+        return;
+      }
+      if(u.status===422 || u.status===409){ await sleep(200 + Math.random()*600); continue; }
+      throw u;
+    }
+    throw { status:-1 };
+  } finally { commitsRunning--; renderStatus(); }
+}
+async function checkLost(id, r){
+  if(r.checking || !HEAD || !HEAD.commit) return;
+  r.checking = true;
+  try{
+    const c = await api("GET", `/git/commits/${HEAD.commit}`);
+    if(c.status!==200) return;
+    const msg = c.data.message || "";
+    if(msg.includes(id)){ RECENT.delete(id); return; }
+    if(!c.data.parents || !c.data.parents.length){ RECENT.delete(id); await enqueue(() => commitChange({ adds:r.adds, msg:"Neu: " + id })); }
+  }catch(e){} finally { r.checking = false; }
+}
+
+/* Hochladen einer Datei als Git-Blob (mit Fortschritt) */
+async function jsonBodyFor(blob){
+  const parts = ['{"encoding":"base64","content":"'];
+  const CH = 3 * 1024 * 1024;
+  for(let o = 0; o < blob.size; o += CH) parts.push(bytesToB64(new Uint8Array(await blob.slice(o, o + CH).arrayBuffer())));
+  parts.push('"}');
+  return new Blob(parts, { type:"application/json" });
+}
+async function uploadBlob(blob, onProgress, holder){
+  const body = await jsonBodyFor(blob);
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest();
+    if(holder) holder.xhr = x;
+    x.open("POST", REPO() + "/git/blobs");
+    x.setRequestHeader("Authorization", "Bearer " + TOKEN);
+    x.setRequestHeader("Accept", "application/vnd.github+json");
+    x.setRequestHeader("Content-Type", "application/json");
+    if(onProgress) x.upload.onprogress = e => { if(e.lengthComputable) onProgress(e.loaded / e.total); };
+    x.onload = () => {
+      let data = null; try{ data = JSON.parse(x.responseText); }catch(e){}
+      if(x.status===201 && data && data.sha) res(data.sha); else rej({ status:x.status, data });
+    };
+    x.onerror = () => rej({ status:0 });
+    x.onabort = () => rej({ status:0, aborted:true });
+    x.send(body);
+  });
+}
+async function fetchRaw(sha, type, size, onProg){
+  const r = await fetch(`${REPO()}/git/blobs/${sha}`, { cache:"no-store", headers:{ Authorization:"Bearer " + TOKEN, Accept:"application/vnd.github.raw+json" } });
+  if(!r.ok) throw { status:r.status };
+  if(onProg && r.body && r.body.getReader){
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    const total = size || +r.headers.get("Content-Length") || 0;
+    for(;;){ const { done, value } = await rd.read(); if(done) break; parts.push(value); got += value.length; if(total) onProg(Math.min(1, got / total)); }
+    return new Blob(parts, { type:type || "" });
+  }
+  return new Blob([await r.arrayBuffer()], { type:type || "" });
+}
+function rememberFull(sha, blob){
+  FULL.set(sha, blob);
+  let total = 0; for(const b of FULL.values()) total += b.size;
+  for(const k of FULL.keys()){ if(total <= 300*1048576 || FULL.size <= 1) break; total -= FULL.get(k).size; FULL.delete(k); }
+}
+async function getFull(e, onProg){
+  if(e.pending && e.file) return e.file;
+  if(FULL.has(e.sha)) return FULL.get(e.sha);
+  const c = await Cache.get(e.sha);
+  if(c && c.size===e.size){ rememberFull(e.sha, c); return c; }
+  const b = await fetchRaw(e.sha, mimeOf(e.name), e.size, onProg);
+  rememberFull(e.sha, b);
+  if(e.kind==="f" && b.size <= 15*1048576) Cache.put(e.sha, b);
+  return b;
+}
+async function ensureText(e){
+  if(e.pending) return e.text;
+  if(TEXTS.has(e.sha)) return TEXTS.get(e.sha);
+  await loadOne("t:" + e.sha);
+  if(TEXTS.has(e.sha)) return TEXTS.get(e.sha);
+  throw new Error("Text nicht geladen");
+}
+
+/* Texte und Vorschaubilder nachladen */
+const NEED = new Set(), INFLIGHT = new Map(), FAILED = new Map(); let loading = 0;
+function loadMissing(){
+  const now = Date.now();
+  for(const e of ENTRIES){
+    if(HIDDEN.has(e.id)) continue;
+    const ks = [];
+    if(e.kind==="t" && !TEXTS.has(e.sha)) ks.push("t:" + e.sha);
+    if(e.thumb && !THUMBS.has(e.thumb.sha)) ks.push("b:" + e.thumb.sha);
+    for(const k of ks) if(!INFLIGHT.has(k) && !((FAILED.get(k) || 0) > now)) NEED.add(k);
+  }
+  pump();
+}
+function pump(){
+  while(loading < 4 && NEED.size){
+    const k = NEED.values().next().value; NEED.delete(k);
+    if(INFLIGHT.has(k)) continue;
+    loading++;
+    loadOne(k).finally(() => { loading--; pump(); });
+  }
+}
+function loadOne(k){
+  if(INFLIGHT.has(k)) return INFLIGHT.get(k);
+  const p = (async () => {
+    const type = k[0], sha = k.slice(2);
+    try{
+      if(type==="t"){
+        let t = await Cache.get(k);
+        if(typeof t!=="string"){
+          const r = await api("GET", `/git/blobs/${sha}`);
+          if(r.status!==200) throw r;
+          t = b64dec(r.data.content); Cache.put(k, t);
+        }
+        TEXTS.set(sha, t);
+      } else {
+        let b = await Cache.get(sha);
+        if(!b){ b = await fetchRaw(sha, "image/jpeg"); Cache.put(sha, b); }
+        if(!THUMBS.has(sha)) THUMBS.set(sha, URL.createObjectURL(b));
+      }
+      FAILED.delete(k);
+      scheduleRender();
+    }catch(e){ FAILED.set(k, Date.now() + 15000); }
+  })();
+  INFLIGHT.set(k, p);
+  return p.finally(() => INFLIGHT.delete(k));
+}
+let gcTimer = null;
+function scheduleGc(){
+  clearTimeout(gcTimer);
+  gcTimer = setTimeout(async () => {
+    if(!HEAD || !HEAD.paths || PENDING.size || commitsRunning) return;
+    const live = new Set(); for(const v of HEAD.paths.values()) live.add(v.sha);
+    for(const k of await Cache.keys()){ const sha = String(k).replace(/^t:/, ""); if(!live.has(sha)) Cache.del(k); }
+    for(const [sha, u] of THUMBS) if(!live.has(sha)){ URL.revokeObjectURL(u); THUMBS.delete(sha); }
+    for(const sha of [...FULL.keys()]) if(!live.has(sha)) FULL.delete(sha);
+    for(const sha of [...TEXTS.keys()]) if(!live.has(sha)) TEXTS.delete(sha);
+  }, 10000);
+}
+
+/* ---------- Vorschaubilder erzeugen ---------- */
+async function decodeImage(blob){
+  if(window.createImageBitmap){ try{ return await createImageBitmap(blob); }catch(e){} }
+  return await new Promise((res, rej) => {
+    const u = URL.createObjectURL(blob), i = new Image();
+    i.onload = () => { res(i); setTimeout(() => URL.revokeObjectURL(u), 2000); };
+    i.onerror = () => { URL.revokeObjectURL(u); rej(new Error("Bild")); };
+    i.src = u;
+  });
+}
+function canvasBlob(c, type, q){ return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("canvas")), type, q)); }
+async function imageThumb(file){
+  try{
+    const img = await decodeImage(file);
+    const w = img.naturalWidth || img.width, hh = img.naturalHeight || img.height;
+    const sc = Math.min(1, 320 / Math.max(w, hh));
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w*sc)); c.height = Math.max(1, Math.round(hh*sc));
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    if(img.close) img.close();
+    return await canvasBlob(c, "image/jpeg", 0.74);
+  }catch(e){ return null; }
+}
+function videoThumb(file){
+  return new Promise(res => {
+    let done = false; const v = document.createElement("video"); const u = URL.createObjectURL(file);
+    const fin = val => { if(done) return; done = true; try{ v.removeAttribute("src"); v.load(); }catch(e){} URL.revokeObjectURL(u); res(val); };
+    v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+    v.onloadedmetadata = () => { try{ v.currentTime = Math.min(0.6, (v.duration || 1) / 3); }catch(e){ fin(null); } };
+    v.onseeked = async () => {
+      try{
+        const w = v.videoWidth, hh = v.videoHeight; if(!w || !hh) return fin({ blob:null, dur:v.duration });
+        const sc = Math.min(1, 320 / Math.max(w, hh));
+        const c = document.createElement("canvas"); c.width = Math.round(w*sc); c.height = Math.round(hh*sc);
+        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        fin({ blob: await canvasBlob(c, "image/jpeg", 0.72), dur: isFinite(v.duration) ? v.duration : null });
+      }catch(e){ fin({ blob:null, dur: isFinite(v.duration) ? v.duration : null }); }
+    };
+    v.onerror = () => fin(null);
+    setTimeout(() => fin(null), 8000);
+    v.src = u; try{ v.load(); }catch(e){}
+  });
+}
+
+/* ---------- Neue Sachen ablegen ---------- */
+function canAdd(){
+  if(S.mode==="ok" || S.mode==="loading") return true;
+  toast("Erst oben einmal einrichten."); return false;
+}
+function addText(text){
+  if(!canAdd()) return false;
+  text = String(text || "").replace(/\r\n?/g, "\n").replace(/^\s*\n|\s+$/g, "");
+  if(!text.trim()) return false;
+  const id = newId();
+  const p = { id, stamp:+id.slice(0, 13), dev:DEV, kind:"t", name:"text.txt", text, size:new Blob([text]).size, pending:true, state:"up" };
+  PENDING.set(id, p);
+  render();
+  queueUpload(p);
+  return true;
+}
+function addFiles(files){
+  if(!canAdd()) return;
+  let added = 0; const base = Date.now();
+  for(const f of files){
+    if(!f || !f.size){ continue; }
+    if(f.size > CFG.maxBytes){ toast(`„${f.name || "Datei"}“ ist zu groß. Es gehen bis ${Math.round(CFG.maxBytes/1048576)} MB.`, null, null, 5000); continue; }
+    const kind = kindOf(f.type, f.name);
+    const stamp = base + added;
+    const id = String(stamp).padStart(13, "0") + newId().slice(13);
+    const p = { id, stamp, dev:DEV, kind, name:fileName(f, kind), size:f.size, file:f, pending:true, state:"up", progress:0 };
+    PENDING.set(id, p); added++;
+    queueUpload(p);
+  }
+  if(added) render();
+}
+let upChain = Promise.resolve();
+function queueUpload(p){ p.state = "up"; p.err = ""; upChain = upChain.then(() => upload(p)).catch(() => {}); }
+async function upload(p){
+  if(p.cancelled) return;
+  try{
+    let thumb = null, dur = null;
+    if(p.kind==="f") thumb = await imageThumb(p.file);
+    else if(p.kind==="v"){ const r = await videoThumb(p.file); if(r){ thumb = r.blob; dur = r.dur!=null ? Math.round(r.dur) : null; } }
+    if(thumb && !p.thumbUrl){ p.thumbUrl = URL.createObjectURL(thumb); p.dur = dur; scheduleRender(); }
+    if(p.cancelled) return;
+    const src = p.kind==="t" ? new Blob([p.text], { type:"text/plain" }) : p.file;
+    const mainSha = await uploadBlob(src, f => { p.progress = f; updateProgress(p); }, p);
+    if(p.cancelled) return;
+    let thumbSha = null;
+    if(thumb){ try{ thumbSha = await uploadBlob(thumb); }catch(e){ if(authFail(e)) throw e; } }
+    const adds = [{ path:`ablage/${p.id}_${p.dev}_${p.kind}_${p.name}`, sha:mainSha, size:p.size }];
+    if(thumbSha) adds.push({ path:`vorschau/${p.id}${dur!=null ? "_" + dur : ""}.jpg`, sha:thumbSha, size:thumb.size });
+    p.progress = 1; p.state = "commit"; updateProgress(p);
+    if(p.kind==="t") TEXTS.set(mainSha, p.text); else rememberFull(mainSha, p.file);
+    if(thumbSha && !THUMBS.has(thumbSha)) THUMBS.set(thumbSha, p.thumbUrl || URL.createObjectURL(thumb));
+    await enqueue(() => commitChange({ adds, msg:"Neu: " + p.id }));
+    p.done = true;
+    RECENT.set(p.id, { adds, until:Date.now() + 30000 });
+    if(p.kind==="t") Cache.put("t:" + mainSha, p.text);
+    else if(p.kind==="f" && p.size <= 15*1048576) Cache.put(mainSha, p.file);
+    if(thumbSha) Cache.put(thumbSha, thumb);
+    PENDING.delete(p.id);
+    if(p.cancelled){ HIDDEN.add(p.id); DEL_QUEUE.add(p.id); scheduleFlush(1500); }
+    scheduleRender();
+  }catch(e){
+    if(p.cancelled) return;
+    p.state = "err";
+    if(authFail(e)){ S.mode = "badkey"; p.err = "Der Schlüssel darf nicht speichern. Oben neu einrichten."; }
+    else if(e && e.status===422 && /too large|size/i.test((e.data && e.data.message) || "")) p.err = "Zu groß für GitHub.";
+    else if(e && e.status===0) p.err = "Keine Verbindung. Nochmal versuchen?";
+    else p.err = "Hochladen hat nicht geklappt.";
+    render();
+  }
+}
+function cancelPending(p){
+  p.cancelled = true;
+  if(p.xhr) try{ p.xhr.abort(); }catch(e){}
+  if(!p.done) PENDING.delete(p.id);
+  render();
+}
+
+/* ---------- Löschen (mit „Rückgängig“) ---------- */
+let delTimer = null;
+function deleteIds(ids){
+  ids = ids.filter(Boolean); if(!ids.length) return;
+  const real = [];
+  for(const id of ids){
+    const p = PENDING.get(id);
+    if(p && !p.done){ cancelPending(p); continue; }
+    HIDDEN.add(id); DEL_QUEUE.add(id); S.sel.delete(id); real.push(id);
+  }
+  render();
+  if(!real.length) return;
+  toast(real.length===1 ? "Gelöscht." : `${real.length} Sachen gelöscht.`, "Rückgängig", () => {
+    for(const id of real) if(DEL_QUEUE.has(id)){ DEL_QUEUE.delete(id); HIDDEN.delete(id); }
+    render();
+  }, 5000);
+  scheduleFlush(5200);
+}
+function scheduleFlush(ms){ clearTimeout(delTimer); delTimer = setTimeout(flushDeletes, ms); }
+function flushDeletes(){
+  clearTimeout(delTimer);
+  if(!DEL_QUEUE.size) return;
+  const ids = [...DEL_QUEUE]; DEL_QUEUE.clear();
+  enqueue(() => commitChange({ delIds:ids, squash:true, msg:"Gelöscht: " + ids.join(" ") })).catch(e => {
+    for(const id of ids) HIDDEN.delete(id);
+    if(authFail(e)) S.mode = "badkey";
+    toast("Löschen hat nicht geklappt. Versuch es nochmal.");
+    render();
+  });
+}
+
+/* ---------- Kopieren ---------- */
+async function toPng(blob){
+  if(blob.type==="image/png") return blob;
+  const img = await decodeImage(blob);
+  let w = img.naturalWidth || img.width, hh = img.naturalHeight || img.height;
+  const max = 16e6; if(w*hh > max){ const s = Math.sqrt(max/(w*hh)); w = Math.floor(w*s); hh = Math.floor(hh*s); }
+  const c = document.createElement("canvas"); c.width = w; c.height = hh;
+  c.getContext("2d").drawImage(img, 0, 0, w, hh); if(img.close) img.close();
+  return canvasBlob(c, "image/png");
+}
+function blobToDataUrl(b){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); }); }
+async function buildHtml(list){
+  const out = [];
+  for(const e of list){
+    if(e.kind==="t"){ const t = await ensureText(e); out.push("<p>" + linkify(t).map(x => typeof x==="string" ? esc(x) : `<a href="${esc(x.href)}">${esc(x.textContent)}</a>`).join("").replace(/\n/g, "<br>") + "</p>"); }
+    else if(e.kind==="f"){ const b = await getFull(e); out.push(`<p><img src="${await blobToDataUrl(b)}" alt="${esc(e.name)}"></p>`); }
+  }
+  return "<meta charset=\"utf-8\">" + out.join("\n");
+}
+function copyEntries(list){
+  list = list.filter(e => !e.pending);
+  if(!list.length) return;
+  const texts = list.filter(e => e.kind==="t"), photos = list.filter(e => e.kind==="f"), rest = list.filter(e => e.kind==="v" || e.kind==="d");
+  if(!texts.length && !photos.length){
+    saveEntries(rest, rest.some(e => e.kind==="v") ? "Videos kann ein Browser nicht in die Zwischenablage legen. Ich speichere sie dir." : "Dateien kann ein Browser nicht in die Zwischenablage legen. Ich speichere sie dir.");
+    return;
+  }
+  const cb = navigator.clipboard;
+  if(!cb){ toast("Kopieren geht in diesem Browser nicht."); return; }
+  const n = texts.length + photos.length;
+  const note = rest.length ? ` ${rest.length===1 ? (rest[0].kind==="v" ? "Das Video" : "Die Datei") + " ist" : rest.length + " Videos/Dateien sind"} nicht dabei, dafür „Speichern“.` : "";
+  const okMsg = (n===1 ? (photos.length ? "Bild kopiert." : "Kopiert.") : `${n} Sachen kopiert.`) + (photos.length > 1 ? " Manche Apps nehmen nur ein Bild." : "") + note;
+  let p;
+  const textsReady = texts.every(e => TEXTS.has(e.sha));
+  try{
+    if(!photos.length && (textsReady || !window.ClipboardItem)){
+      p = textsReady ? cb.writeText(texts.map(e => TEXTS.get(e.sha)).join("\n\n"))
+                     : Promise.all(texts.map(ensureText)).then(a => cb.writeText(a.join("\n\n")));
+    } else if(window.ClipboardItem){
+      const data = {};
+      if(texts.length) data["text/plain"] = Promise.all(texts.map(ensureText)).then(a => new Blob([a.join("\n\n")], { type:"text/plain" }));
+      if(photos.length===1) data["image/png"] = getFull(photos[0]).then(toPng);
+      if(photos.length > 1 || (photos.length && texts.length)) data["text/html"] = buildHtml(list.filter(e => e.kind==="t" || e.kind==="f")).then(s => new Blob([s], { type:"text/html" }));
+      p = cb.write([new ClipboardItem(data)]);
+      if(photos.length) toast("Wird kopiert …", null, null, 30000);
+    } else { toast("Bilder kopieren geht in diesem Browser nicht."); return; }
+  }catch(err){ p = Promise.reject(err); }
+  p.then(() => {
+    toast(okMsg, null, null, note || photos.length > 1 ? 5000 : 2200);
+    if(list.length > 1 || S.sel.size){ S.sel.clear(); render(); }
+  }).catch(err => {
+    console.warn("Kopieren", err);
+    toast("Kopieren hat nicht geklappt.", "Nochmal", () => copyEntries(list), 8000);
+  });
+}
+
+/* ---------- Speichern (PC/Android: Download, iPhone/iPad: Teilen → Sichern) ---------- */
+function downloadBlob(blob, name){
+  const u = URL.createObjectURL(blob);
+  const a = h("a", { href:u, download:name, style:"display:none" }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+async function saveEntries(list, note){
+  const files = list.filter(e => !e.pending && e.kind!=="t");
+  if(!files.length){ toast("Texte kannst du kopieren. Speichern geht bei Fotos, Videos und Dateien."); return; }
+  const pre = note ? note + " " : "";
+  if(note) toast(note, null, null, 4000);
+  try{
+    const blobs = [];
+    for(let i = 0; i < files.length; i++){
+      const e = files[i];
+      if(!FULL.has(e.sha)) toast(pre + `Wird geladen …${files.length > 1 ? ` (${i+1}/${files.length})` : ""}`, null, null, 120000);
+      blobs.push(await getFull(e, f => toast(pre + `Wird geladen … ${Math.round(((i + f) / files.length) * 100)} %`, null, null, 120000)));
+    }
+    if(IOS && navigator.canShare){
+      const fl = blobs.map((b, i) => new File([b], files[i].name, { type:b.type || mimeOf(files[i].name) }));
+      let ok = false; try{ ok = navigator.canShare({ files:fl }); }catch(e){}
+      if(ok){
+        const doShare = () => navigator.share({ files:fl }).then(() => { hideToast(); if(list.length > 1){ S.sel.clear(); render(); } }).catch(err => {
+          if(err && err.name==="NotAllowedError") toast("Fertig geladen.", "Sichern", doShare, 20000);
+          else if(err && err.name==="AbortError") hideToast();
+          else toast("Teilen ging nicht.");
+        });
+        doShare();
+        return;
+      }
+    }
+    for(let i = 0; i < blobs.length; i++){ downloadBlob(blobs[i], files[i].name); if(blobs.length > 1) await sleep(400); }
+    const where = MOBILE ? "in „Downloads“" : "im Download-Ordner";
+    toast(pre + (blobs.length > 1 ? `${blobs.length} Dateien gespeichert, ${where}.` : `Gespeichert, ${where}.`), null, null, note ? 5000 : 2600);
+    if(list.length > 1){ S.sel.clear(); render(); }
+  }catch(err){
+    console.warn("Speichern", err);
+    toast("Laden hat nicht geklappt.", "Nochmal", () => saveEntries(list), 8000);
+  }
+}
+
+/* ---------- Anzeige ---------- */
+let rafPending = false;
+function scheduleRender(){ if(rafPending) return; rafPending = true; requestAnimationFrame(() => { rafPending = false; render(); }); }
+function allVisible(){
+  const out = [...PENDING.values()].filter(p => !p.cancelled);
+  for(const e of ENTRIES) if(!HIDDEN.has(e.id) && !PENDING.has(e.id)) out.push(e);
+  out.sort((a, b) => b.stamp - a.stamp || (a.id < b.id ? 1 : -1));
+  return out;
+}
+const TABS = [["alle", "Alle", null], ["fotos", "Fotos", "f"], ["videos", "Videos", "v"], ["texte", "Texte & Links", "t"], ["dateien", "Dateien", "d"]];
+function matchesTab(e, tab){ const t = TABS.find(x => x[0]===tab); return !t || !t[2] || e.kind===t[2]; }
+
+function render(){
+  renderStatus();
+  const setup = S.mode==="setup" || S.mode==="badkey" || S.mode==="norepo";
+  $("#setup").replaceChildren(...(setup ? [setupCard()] : []));
+  $("#composer").hidden = setup;
+  $("#tabs").hidden = setup; $("#list").hidden = setup;
+  if(!setup){ renderTabs(); renderList(); }
+  renderSel();
+  renderFoot();
+}
+function syncInfo(){
+  if(S.mode==="setup") return ["Nicht verbunden", "bad"];
+  if(S.mode==="badkey") return ["Schlüssel ungültig", "bad"];
+  if(S.mode==="norepo") return ["Kein Zugriff", "bad"];
+  const busy = commitsRunning || [...PENDING.values()].some(p => p.state==="up" || p.state==="commit");
+  if(busy) return ["Wird übertragen …", "busy"];
+  if(S.sync==="offline") return ["Offline", "bad"];
+  if(S.sync==="fehler") return ["Verbindungsproblem", "bad"];
+  if(S.sync==="langsam") return ["GitHub bremst kurz", "busy"];
+  if(S.sync==="ok") return ["Verbunden", "ok"];
+  return ["Verbinde …", "busy"];
+}
+function renderStatus(){ const [t, c] = syncInfo(); $("#stxt").textContent = t; $("#dot").className = "dot " + c; }
+function renderFoot(){
+  const f = $("#foot");
+  let t = "", warn = false;
+  if(S.mode==="ok"){
+    if(S.sync==="offline"){ t = "Offline. Du siehst den letzten Stand. Neue Sachen kommen, sobald wieder Internet da ist."; warn = true; }
+    else t = "Was du hier ablegst, liegt privat in deinem GitHub-Repo „ablage-daten“ und erscheint auf deinen anderen Geräten nach ein paar Sekunden.";
+  }
+  f.className = "foot" + (warn ? " warn" : ""); f.textContent = t;
+}
+function renderTabs(){
+  const vis = allVisible();
+  const nav = $("#tabs"); nav.replaceChildren();
+  for(const [key, label, kind] of TABS){
+    const n = kind ? vis.filter(e => e.kind===kind).length : vis.length;
+    if(key==="dateien" && !n && S.tab!=="dateien") continue;
+    nav.append(h("button", { type:"button", class:"tab" + (S.tab===key ? " on" : ""), "aria-pressed":String(S.tab===key), onclick:() => { S.tab = key; render(); } }, label, h("span", { class:"n" }, n)));
+  }
+}
+function renderList(){
+  const box = $("#list");
+  const items = allVisible().filter(e => matchesTab(e, S.tab));
+  if(!items.length){
+    const msg = S.tab==="alle"
+      ? (MOBILE ? "Noch nichts abgelegt. Tipp auf „Einfügen“ oder „Datei auswählen“." : "Noch nichts abgelegt. Drück Strg + V oder zieh eine Datei hierher.")
+      : "Hier ist gerade nichts.";
+    box.replaceChildren(h("div", { class:"empty" }, !S.loaded ? "Lädt …" : msg));
+    return;
+  }
+  box.replaceChildren(...items.map(renderItem));
+}
+function sbtn(ic, label, onclick, cls){ return h("button", { type:"button", class:"sbtn" + (cls ? " " + cls : ""), onclick }, icon(ic, 18), label); }
+function renderItem(e){
+  const sel = S.sel.has(e.id);
+  const card = h("article", { class:"item" + (sel ? " sel" : "") + (e.pending ? " pending" : ""), "data-id":e.id,
+    onclick: ev => { if(S.sel.size && !e.pending && !ev.target.closest("a,button,textarea,input")) toggleSel(e.id); } });
+  const box = h("span", { class:"box" }, icon("check", 18));
+  const check = h("button", { type:"button", class:"check", disabled:!!e.pending, "aria-pressed":String(sel), "aria-label": sel ? "Abwählen" : "Auswählen", onclick:() => toggleSel(e.id) }, box);
+  const body = h("div", { class:"body" });
+  if(e.kind==="t") body.append(renderTextBody(e)); else body.append(renderMediaBody(e));
+  const acts = h("div", { class:"acts" });
+  if(e.pending){
+    if(e.state==="err"){
+      body.append(h("div", { class:"err" }, e.err || "Hochladen hat nicht geklappt."));
+      acts.append(sbtn("upload", "Nochmal", () => { queueUpload(e); render(); }), sbtn("x", "Entfernen", () => cancelPending(e), "danger"));
+    } else {
+      body.append(h("div", { class:"bar" }, h("i", { style:`width:${Math.round((e.progress || 0)*100)}%` })));
+      if(!e.done && e.state==="up") acts.append(sbtn("x", "Abbrechen", () => cancelPending(e), "danger"));
+    }
+  } else {
+    if(e.kind==="t" || e.kind==="f") acts.append(sbtn("copy", "Kopieren", () => copyEntries([e])));
+    if(e.kind!=="t") acts.append(sbtn("save", "Speichern", () => saveEntries([e])));
+    acts.append(sbtn("trash", "Löschen", () => deleteIds([e.id]), "danger"));
+  }
+  card.append(check, body, acts);
+  return card;
+}
+function metaLine(e){
+  const parts = [];
+  if(e.pending) parts.push(e.state==="err" ? "nicht hochgeladen" : e.state==="commit" ? "wird gespeichert …" : (e.kind==="t" ? "wird gesendet …" : `wird hochgeladen … ${Math.round((e.progress || 0)*100)} %`));
+  else parts.push(ago(e.stamp));
+  parts.push(DEV_LABEL[e.dev] || "");
+  if(e.kind!=="t") parts.push(fmtSize(e.size));
+  return parts.filter(Boolean).join(" · ");
+}
+function renderTextBody(e){
+  const t = e.pending ? e.text : TEXTS.get(e.sha);
+  const wrap = h("div");
+  if(t==null){ wrap.append(h("div", { class:"txt muted" }, "Lädt …")); }
+  else {
+    const u = singleUrl(t);
+    if(u) wrap.append(h("a", { class:"biglink", href:hrefOf(u), target:"_blank", rel:"noopener noreferrer" }, h("span", { class:"dom" }, hostOf(u)), h("span", { class:"url" }, u)));
+    else {
+      const long = t.length > 420 || t.split("\n").length > 7;
+      const open = S.expanded.has(e.id);
+      wrap.append(h("div", { class:"txt" + (long && !open ? " clamp" : "") }, linkify(t)));
+      if(long) wrap.append(h("button", { type:"button", class:"more", onclick:() => { open ? S.expanded.delete(e.id) : S.expanded.add(e.id); render(); } }, open ? "Weniger" : "Mehr anzeigen"));
+    }
+  }
+  wrap.append(h("div", { class:"meta" }, metaLine(e)));
+  return wrap;
+}
+function renderMediaBody(e){
+  const src = e.pending ? e.thumbUrl : (e.thumb && THUMBS.get(e.thumb.sha));
+  const th = h("button", { type:"button", class:"thumb", "aria-label": e.name + " ansehen",
+    onclick: () => { if(S.sel.size && !e.pending) toggleSel(e.id); else if(!e.pending) openViewer(e); } });
+  if(src) th.append(h("img", { src, alt:"", draggable:"false" }));
+  else th.append(icon(e.kind==="v" ? "video" : e.kind==="f" ? "photo" : "file", 30));
+  if(e.kind==="v"){
+    th.append(h("span", { class:"play" }, h("span", null, icon("play", 18))));
+    const d = e.pending ? e.dur : (e.thumb && e.thumb.dur);
+    if(d!=null) th.append(h("span", { class:"dur" }, fmtDur(d)));
+  }
+  return h("div", { class:"media" }, th, h("div", { class:"info" }, h("div", { class:"name", title:e.name }, e.name), h("div", { class:"meta" }, metaLine(e))));
+}
+function updateProgress(p){
+  const card = document.querySelector(`.item[data-id="${p.id}"]`);
+  if(!card){ scheduleRender(); return; }
+  const bar = card.querySelector(".bar i"); if(bar) bar.style.width = Math.round((p.progress || 0)*100) + "%";
+  const meta = card.querySelector(".meta"); if(meta) meta.textContent = metaLine(p);
+  if(p.state==="commit"){ const ab = card.querySelector(".acts"); if(ab) ab.replaceChildren(); }
+  renderStatus();
+}
+
+/* Auswahl */
+function toggleSel(id){ S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); render(); }
+function selected(){ return allVisible().filter(e => S.sel.has(e.id)); }
+function selectAll(){ for(const e of allVisible()) if(!e.pending && matchesTab(e, S.tab)) S.sel.add(e.id); render(); }
+function renderSel(){
+  const bar = $("#selbar");
+  const n = S.sel.size;
+  document.body.classList.toggle("hassel", n > 0);
+  if(!n){ bar.hidden = true; bar.replaceChildren(); return; }
+  bar.hidden = false;
+  const sel = selected();
+  const hasFiles = sel.some(e => e.kind!=="t");
+  bar.replaceChildren(
+    h("div", { class:"row1" },
+      h("span", { class:"cnt" }, n===1 ? "1 ausgewählt" : `${n} ausgewählt`),
+      h("button", { type:"button", class:"lnk", onclick:selectAll }, "Alle"),
+      h("button", { type:"button", class:"lnk", onclick:() => { S.sel.clear(); render(); } }, "Abbrechen")),
+    h("div", { class:"row2" },
+      sbtn("copy", "Kopieren", () => copyEntries(selected()), "main"),
+      hasFiles ? sbtn("save", "Speichern", () => saveEntries(selected())) : null,
+      sbtn("trash", "Löschen", () => deleteIds([...S.sel]), "danger"))
+  );
+}
+
+/* Großansicht */
+let VIEW = null;
+function openViewer(e){
+  VIEW = { e, url:null };
+  $("#viewer").hidden = false; document.body.classList.add("lock");
+  $("#vname").textContent = e.name;
+  const stage = $("#vstage");
+  stage.replaceChildren(h("div", { class:"vmsg" }, h("div", { class:"spin" }), h("div", { id:"vpct" }, "Lädt …")));
+  $("#vacts").replaceChildren(
+    e.kind==="f" ? sbtn("copy", "Kopieren", () => copyEntries([e])) : null,
+    sbtn("save", "Speichern", () => saveEntries([e])),
+    sbtn("trash", "Löschen", () => { closeViewer(); deleteIds([e.id]); }, "danger"));
+  getFull(e, f => { const el = $("#vpct"); if(el) el.textContent = `Lädt … ${Math.round(f*100)} %`; }).then(blob => {
+    if(!VIEW || VIEW.e!==e) return;
+    const url = URL.createObjectURL(blob); VIEW.url = url;
+    const noPrev = () => h("div", { class:"vmsg" }, h("div", null, icon(e.kind==="v" ? "video" : e.kind==="f" ? "photo" : "file", 44)), h("p", null, "Vorschau geht hier nicht. „Speichern“ geht trotzdem."));
+    let el;
+    if(e.kind==="f"){ el = h("img", { src:url, alt:e.name }); el.onerror = () => stage.replaceChildren(noPrev()); }
+    else if(e.kind==="v"){ el = h("video", { src:url, controls:true, autoplay:true }); el.setAttribute("playsinline", ""); el.onerror = () => stage.replaceChildren(noPrev()); }
+    else el = noPrev();
+    stage.replaceChildren(el);
+  }).catch(() => { if(VIEW && VIEW.e===e) stage.replaceChildren(h("div", { class:"vmsg" }, "Laden hat nicht geklappt.")); });
+}
+function closeViewer(){
+  if(!VIEW) return;
+  const v = $("#vstage video"); if(v) try{ v.pause(); }catch(e){}
+  const u = VIEW.url; VIEW = null; if(u) setTimeout(() => URL.revokeObjectURL(u), 1000);
+  $("#viewer").hidden = true; $("#vstage").replaceChildren(); document.body.classList.remove("lock");
+}
+
+/* Meldungen */
+let toastTimer = null;
+function toast(msg, actLabel, act, ms){
+  const t = $("#toast");
+  t.replaceChildren(h("span", null, msg));
+  if(actLabel) t.append(h("button", { type:"button", class:"tact", onclick:() => { hideToast(); act(); } }, actLabel));
+  t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms || (actLabel ? 5000 : 2600));
+}
+function hideToast(){ clearTimeout(toastTimer); $("#toast").classList.remove("show"); }
+
+/* ---------- Einrichten ---------- */
+function setupCard(){
+  const inp = h("input", { id:"keyin", type:"password", autocomplete:"off", spellcheck:"false", placeholder:"github_pat_…", "aria-label":"GitHub-Schlüssel",
+    onkeydown: e => { if(e.key==="Enter"){ e.preventDefault(); connect(e.target.value); } } });
+  const title = S.mode==="badkey" ? "Schlüssel neu einrichten" : S.mode==="norepo" ? "Schlüssel hat keinen Zugriff" : "Einmal einrichten";
+  const lead = S.mode==="setup"
+    ? "Deine Sachen landen in deinem privaten GitHub-Repo „ablage-daten“. Niemand außer dir sieht sie. Dafür braucht die Seite einmal einen Schlüssel."
+    : "Mach einfach einen neuen Schlüssel wie beim ersten Mal.";
+  return h("section", { class:"card setup" },
+    h("h2", null, title), h("p", { class:"small", style:"margin:0" }, lead),
+    h("ol", null,
+      h("li", null, "Am PC: ", h("a", { href:CFG.tokenUrl, target:"_blank", rel:"noopener" }, "Schlüssel auf GitHub erstellen"),
+        ". Bei „Repository access“ auf „Only select repositories“ und ", h("b", null, "ablage-daten"), " auswählen. „Contents“ steht schon auf „Read and write“. Dann unten „Generate token“ und den Schlüssel kopieren."),
+      h("li", null, "Hier einfügen und verbinden:", h("div", { class:"keyrow" }, inp, h("button", { type:"button", class:"btn primary", onclick:() => connect($("#keyin").value) }, "Verbinden"))),
+      h("li", null, "Danach zeigt dir die Seite einen QR-Code. Den scannst du mit dem Handy, dann ist es auch verbunden. Ohne Anmeldung.")),
+    S.setupErr ? h("p", { class:"err", role:"alert" }, S.setupErr) : null);
+}
+async function connect(key){
+  key = (key || "").trim();
+  if(!key){ S.setupErr = "Bitte zuerst den Schlüssel einfügen."; render(); return; }
+  S.setupErr = ""; renderStatus();
+  try{
+    const r = await api("GET", "", null, { token:key });
+    if(r.status===200){
+      TOKEN = key; lsSet(KEY_LS, key); S.mode = "ok"; S.sync = ""; ETAG = null; failCount = 0;
+      render(); await poll(); openDevices(); return;
+    }
+    S.setupErr = r.status===401 ? "Der Schlüssel stimmt nicht. Kopier ihn noch mal komplett."
+      : r.status===404 ? "Der Schlüssel darf nicht auf „ablage-daten“ zugreifen. Beim Erstellen unter „Repository access“ genau dieses Repo auswählen."
+      : isRate(r) ? "GitHub bremst gerade. Versuch es in ein paar Minuten noch mal."
+      : "Das hat nicht geklappt. Versuch es noch mal.";
+  }catch(e){ S.setupErr = "Keine Verbindung zu GitHub. Prüf das Internet."; }
+  render();
+}
+function readKeyFromHash(){
+  const m = location.hash.match(/^#k=(.+)$/);
+  if(!m) return null;
+  const k = decodeURIComponent(m[1]).trim();
+  if(k) lsSet(KEY_LS, k);
+  return k || null;
+}
+let lastFocus = null;
+function openDevices(){
+  lastFocus = document.activeElement;
+  const body = $("#sheet-body"); body.replaceChildren();
+  if(!TOKEN){
+    body.append(h("p", { class:"small" }, "Dieses Gerät ist noch nicht verbunden. Scann den QR-Code vom PC oder richte es auf der Seite ein."));
+  } else {
+    const link = CFG.page + "#k=" + encodeURIComponent(TOKEN);
+    const qrBox = h("div", { class:"qr" });
+    try{ const q = qrcode(0, "M"); q.addData(link); q.make(); qrBox.innerHTML = q.createSvgTag({ cellSize:4, margin:8, scalable:true }); }catch(e){ qrBox.textContent = "QR-Code konnte nicht erstellt werden."; }
+    body.append(
+      h("p", { class:"small", style:"margin:0" }, "Mit der Handy-Kamera scannen und den Link öffnen. Fertig, ohne Anmeldung."),
+      qrBox,
+      h("p", { class:"linkline" }, link),
+      h("button", { type:"button", class:"btn", onclick:async () => { try{ await navigator.clipboard.writeText(link); toast("Link kopiert."); }catch(e){ toast("Kopieren ging nicht."); } } }, icon("copy", 18), "Link kopieren"),
+      h("div", { class:"flabel" }, "Als App auf den Startbildschirm"),
+      h("p", { class:"small", style:"margin:0" }, "iPhone: Link in Safari öffnen, dann Teilen → „Zum Home-Bildschirm“."),
+      h("p", { class:"small", style:"margin:4px 0 0" }, "Android: im Chrome-Menü (⋮) → „Zum Startbildschirm hinzufügen“."),
+      h("p", { class:"small", style:"margin:14px 0 0" }, "Der Link enthält deinen Schlüssel. Gib ihn nicht weiter, er öffnet nur deine Ablage."),
+      h("div", { class:"actions" },
+        h("button", { type:"button", class:"btn danger", onclick:() => { lsDel(KEY_LS); TOKEN = null; S.mode = "setup"; S.sync = ""; closeSheet(); if(location.hash) history.replaceState(null, "", location.pathname); render(); toast("Schlüssel von diesem Gerät entfernt."); } }, "Von diesem Gerät trennen"),
+        h("button", { type:"button", class:"btn primary", onclick:closeSheet }, "Fertig")));
+  }
+  $("#scrim").classList.add("open"); const sh = $("#sheet"); sh.classList.add("open"); sh.setAttribute("aria-hidden", "false");
+  document.body.classList.add("lock"); sh.focus({ preventScroll:true });
+}
+function closeSheet(){
+  $("#scrim").classList.remove("open"); const sh = $("#sheet"); sh.classList.remove("open"); sh.setAttribute("aria-hidden", "true");
+  if(!VIEW) document.body.classList.remove("lock");
+  if(lastFocus && lastFocus.focus) try{ lastFocus.focus({ preventScroll:true }); }catch(e){}
+}
+
+/* ---------- Eingaben ---------- */
+const txt = $("#txt"), sendbtn = $("#sendbtn");
+function grow(){ txt.style.height = "auto"; txt.style.height = Math.min(180, txt.scrollHeight + 2) + "px"; sendbtn.disabled = !txt.value.trim(); }
+txt.addEventListener("input", grow);
+txt.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); $("#textform").requestSubmit ? $("#textform").requestSubmit() : sendText(); } });
+$("#textform").addEventListener("submit", e => { e.preventDefault(); sendText(); });
+function sendText(){ if(addText(txt.value)){ txt.value = ""; grow(); } }
+
+const filein = $("#filein");
+function pick(){ filein.value = ""; filein.click(); }
+filein.addEventListener("change", () => { const fs = [...(filein.files || [])]; if(fs.length) addFiles(fs); filein.value = ""; });
+$("#zone").addEventListener("click", pick);
+$("#zone").addEventListener("keydown", e => { if(e.key==="Enter" || e.key===" "){ e.preventDefault(); pick(); } });
+$("#pickbtn").addEventListener("click", pick);
+$("#pastebtn").addEventListener("click", async () => {
+  const cb = navigator.clipboard;
+  try{
+    if(cb && cb.read){
+      const items = await cb.read();
+      const files = []; let text = "";
+      for(const it of items){
+        const img = it.types.find(t => /^image\//.test(t));
+        if(img){ const b = await it.getType(img); files.push(new File([b], "", { type:b.type || img })); continue; }
+        if(it.types.includes("text/plain")){ const t = await (await it.getType("text/plain")).text(); if(t) text += (text ? "\n" : "") + t; }
+      }
+      if(files.length){ addFiles(files); return; }
+      if(text.trim()){ addText(text); return; }
+      toast("In der Zwischenablage ist nichts drin."); return;
+    }
+    const t = await cb.readText();
+    if(t && t.trim()) addText(t); else toast("In der Zwischenablage ist nichts drin.");
+  }catch(e){
+    try{
+      if(cb && cb.readText){ const t = await cb.readText(); if(t && t.trim()){ addText(t); return; } }
+    }catch(e2){}
+    txt.focus();
+    toast(MOBILE ? "Lang ins Textfeld tippen und „Einfügen“ wählen." : "Drück einfach Strg + V.", null, null, 4000);
+  }
+});
+
+/* Strg+V überall auf der Seite */
+document.addEventListener("paste", e => {
+  if(S.mode!=="ok" && S.mode!=="loading") return;
+  if(e.target && e.target.id==="keyin") return;
+  const dt = e.clipboardData; if(!dt) return;
+  const files = [...(dt.files || [])];
+  if(files.length){ e.preventDefault(); addFiles(files); return; }
+  if(e.target && e.target.closest && e.target.closest("textarea,input")) return;
+  const t = dt.getData("text/plain");
+  if(t && t.trim()){ e.preventDefault(); addText(t); }
+});
+/* Ziehen und Ablegen */
+let dragDepth = 0, innerDrag = false;
+const isFileDrag = e => { const ty = e.dataTransfer && e.dataTransfer.types; return !!ty && !innerDrag && ([...ty].includes("Files") || [...ty].includes("text/uri-list") || [...ty].includes("text/plain")); };
+document.addEventListener("dragstart", () => { innerDrag = true; });
+document.addEventListener("dragend", () => { innerDrag = false; });
+document.addEventListener("dragenter", e => { if(!isFileDrag(e) || S.mode!=="ok") return; e.preventDefault(); dragDepth++; document.body.classList.add("dragging"); });
+document.addEventListener("dragover", e => { if(!isFileDrag(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = S.mode==="ok" ? "copy" : "none"; });
+document.addEventListener("dragleave", e => { if(!document.body.classList.contains("dragging")) return; dragDepth = Math.max(0, dragDepth - 1); if(!dragDepth) document.body.classList.remove("dragging"); });
+document.addEventListener("drop", e => {
+  const was = document.body.classList.contains("dragging");
+  dragDepth = 0; document.body.classList.remove("dragging");
+  if(innerDrag){ innerDrag = false; return; }
+  const hasFiles = !!(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length);
+  if(hasFiles) e.preventDefault();
+  if(S.mode!=="ok" || (!was && !hasFiles)) return;
+  e.preventDefault();
+  const dt = e.dataTransfer; if(!dt) return;
+  const files = [...(dt.files || [])];
+  if(files.length){ addFiles(files); return; }
+  const t = dt.getData("text/uri-list") ? dt.getData("text/uri-list").split(/\r?\n/).filter(l => l && !l.startsWith("#")).join("\n") : dt.getData("text/plain");
+  if(t && t.trim()) addText(t);
+});
+
+/* Tastatur */
+document.addEventListener("keydown", e => {
+  if(e.key==="Escape"){
+    if(VIEW){ closeViewer(); return; }
+    if($("#sheet").classList.contains("open")){ closeSheet(); return; }
+    if(S.sel.size){ S.sel.clear(); render(); }
+    return;
+  }
+  if(e.target && e.target.closest && e.target.closest("input,textarea,[contenteditable]")) return;
+  const k = (e.key || "").toLowerCase();
+  if((e.ctrlKey || e.metaKey) && k==="c" && S.sel.size && !String(getSelection() || "")){ e.preventDefault(); copyEntries(selected()); }
+  else if(e.key==="Delete" && S.sel.size){ e.preventDefault(); deleteIds([...S.sel]); }
+  else if((e.ctrlKey || e.metaKey) && k==="a" && S.sel.size){ e.preventDefault(); selectAll(); }
+});
+
+/* ---------- Start ---------- */
+$("#devbtn").append(icon("phone", 22));
+$("#sheet-close").append(icon("x", 20));
+$("#vclose").append(icon("x", 22));
+$("#zicon").append(icon("upload", 24));
+$("#pastebtn").append(icon("paste", 22), "Einfügen");
+$("#pickbtn").append(icon("file", 22), "Datei auswählen");
+if(MOBILE){ $("#zone").hidden = true; $("#mobilebtns").hidden = false; $("#textform").style.marginTop = "12px"; }
+else { $("#mobilebtns").hidden = true; }
+$("#devbtn").addEventListener("click", openDevices);
+$("#sheet-close").addEventListener("click", closeSheet);
+$("#scrim").addEventListener("click", closeSheet);
+$("#vclose").addEventListener("click", closeViewer);
+$("#viewer").addEventListener("click", e => { if(e.target.id==="vstage") closeViewer(); });
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState==="visible"){ failCount = 0; poll(); }
+  else flushDeletes();
+});
+window.addEventListener("focus", () => { if(S.mode==="ok") poll(); });
+window.addEventListener("online", () => { failCount = 0; poll(); });
+window.addEventListener("pagehide", flushDeletes);
+window.addEventListener("beforeunload", e => { if([...PENDING.values()].some(p => !p.cancelled && p.state!=="err") || DEL_QUEUE.size){ flushDeletes(); e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("hashchange", () => { const k = readKeyFromHash(); if(k && k!==TOKEN){ TOKEN = k; S.mode = "ok"; ETAG = null; render(); poll(); } });
+setInterval(() => { if(S.mode==="ok" && !S.sel.size) scheduleRender(); }, 60000);
+
+(function init(){
+  try{
+    const c = JSON.parse(lsGet(LIST_LS) || "null");
+    if(c && Array.isArray(c.list)){ HEAD = { commit:c.commit, tree:c.tree, paths:null, list:c.list }; ENTRIES = c.list; S.loaded = true; }
+  }catch(e){}
+  TOKEN = readKeyFromHash() || lsGet(KEY_LS);
+  if(!TOKEN){ S.mode = "setup"; render(); return; }
+  S.mode = "ok"; render(); loadMissing(); poll();
+})();
+</script>
+</body>
+</html>
